@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Vocabulary Learning Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Custom styles for tab transitions */
+        .tab-button, .sub-tab-button {
+            transition: all 0.3s ease-in-out;
+            border-bottom: 3px solid transparent; /* For active tab indicator */
+            /* Default inactive styles */
+            background-color: #d1d5db; /* bg-gray-300*/
+            color: #374151; /* text-gray-800*/
+        }
+
+        .tab-button:hover, .sub-tab-button:hover {
+            background-color: #9ca3af; /* bg-gray-400*/
+        }
+
+        .tab-button.active, .sub-tab-button.active {
+            border-bottom-color: currentColor; /* Matches the text color for active indicator */
+            color: white; /* Ensure text is white when active */
+        }
+
+        /* Specific active background colors for Part Tabs (controlled by JS active class) */
+        #part-tab-A.active { background-color: #ef4444; } /* red-500*/
+        #part-tab-B.active { background-color: #f97316;} /* orange-500*/
+        #part-tab-C.active { background-color: #fcd34d; } /* yellow-500*/
+        #part-tab-D.active { background-color: #22c55e; } /* green-500*/
+        #part-tab-E.active { background-color: #3b82f6; } /* blue-500*/
+        #part-tab-F.active { background-color: #a855f7; } /* purple-500*/
+        #part-tab-G.active { background-color: #ec4899; } /* pink-500*/
+        #part-tab-H.active { background-color: #06b6d4; } /* cyan-500*/
+
+        /* Specific active background colors for Sub-Tabs (controlled by JS active class) */
+        /* Note: These will override the default inactive styles when 'active' class is present */
+        #tab-A-1.active, #tab-A-2.active, #tab-A-3.active { background-color: #ef4444; } /* red-500*/
+        #tab-B-1.active, #tab-B-2.active, #tab-B-3.active { background-color: #f97316; } /* orange-500*/
+        #tab-C-1.active, #tab-C-2.active, #tab-C-3.active { background-color: #fcd34d; } /* yellow-500*/
+        #tab-D-1.active, #tab-D-2.active, #tab-D-3.active { background-color: #22c55e; } /* green-500*/
+        #tab-E-1.active, #tab-E-2.active, #tab-E-3.active { background-color: #3b82f6; } /* blue-500*/
+        #tab-F-1.active, #tab-F-2.active, #tab-F-3.active { background-color: #a855f7; } /* purple-500*/
+        #tab-G-1.active, #tab-G-2.active, #tab-G-3.active { background-color: #ec4899; } /* pink-500 */
+        #tab-H-1.active, #tab-H-2.active, #tab-H-3.active { background-color: #06b6d4; } /* cyan-500*/
+
+        /* Pronunciation game button states */
+        .pronunciation-option-button {
+            transition: background-color 0.3s ease;
+        }
+
+        .pronunciation-option-button.correct {
+            background-color: #34d399; /* bg-green-500*/
+            color: white;
+        }
+
+        .pronunciation-option-button.incorrect {
+            background-color: #ef4444; /* bg-red-500*/
+            color: white;
+        }
+
+        /* Custom scrollbar for tables */
+        .table-container {
+            max-height: 400px; /* Adjust as needed */
+            overflow-y: auto;
+            border-radius: 0.5rem;
+            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+        }
+
+        .table-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .table-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-100 to-purple-200 min-h-screen flex flex-col items-center justify-center p-4 antialiased">
+    <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-5xl transform transition-all duration-300 hover:scale-105">
+        <h1 class="text-3xl font-extrabold text-center mb-6 text-gray-800">English Vocabulary Learning Platform</h1>
+
+        <div class="flex flex-wrap justify-center mb-6 border-b-2 border-gray-200">
+            <button id="part-tab-A" class="px-6 py-3 tab-button rounded-t-lg font-semibold text-lg active">Part A</button>
+            <button id="part-tab-B" class="px-6 py-3 tab-button rounded-t-lg font-semibold text-lg">Part B</button>
+            <button id="part-tab-C" class="px-6 py-3 tab-button rounded-t-lg font-semibold text-lg">Part C</button>
+            <button id="part-tab-D" class="px-6 py-3 tab-button rounded-t-lg font-semibold text-lg">Part D</button>
+            <button id="part-tab-E" class="px-6 py-3 tab-button rounded-t-lg font-semibold text-lg">Part E</button>
+            <button id="part-tab-F" class="px-6 py-3 tab-button rounded-t-lg font-semibold text-lg">Part F</button>
+            <button id="part-tab-G" class="px-6 py-3 tab-button rounded-t-lg font-semibold text-lg">Part G</button>
+            <button id="part-tab-H" class="px-6 py-3 tab-button rounded-t-lg font-semibold text-lg">Part H</button>
+        </div>
+
+        <!-- Part A Content -->
+        <div id="part-content-A" class="part-content">
+            <div class="flex justify-center mb-6">
+                <button id="tab-A-1" class="px-5 py-2 sub-tab-button rounded-l-lg font-medium active">Word List</button>
+                <button id="tab-A-2" class="px-5 py-2 sub-tab-button font-medium">Memory Game</button>
+                <button id="tab-A-3" class="px-5 py-2 sub-tab-button rounded-r-lg font-medium">Pronunciation Game</button>
+            </div>
+            <div id="word-list-A" class="sub-tab-content">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700">Part A - People</h2>
+                <div class="table-container shadow-md">
+                    <table class="w-full border-collapse bg-white">
+                        <thead>
+                            <tr class="bg-gray-200 text-gray-700 uppercase text-sm leading-normal">
+                                <th class="py-3 px-6 text-left border-b border-gray-300 rounded-tl-lg">No.</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300">English Word</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300">Chinese Meaning</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300">Syllables</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300 rounded-tr-lg">Pronunciation</th>
+                            </tr>
+                        </thead>
+                        <tbody id="word-table-A" class="text-gray-600 text-sm font-light"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="memory-game-A" class="sub-tab-content hidden">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700">記憶遊戲</h2>
+                <p class="mb-6 text-gray-700">遊戲說明:點擊卡片以翻開它們,試著配對英文單詞與其對應的中文意思。每次成功配對得10分,配對所有卡片即可獲勝!</p>
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-6 p-4 bg-blue-50 rounded-lg shadow-inner">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-2 sm:mb-0">得分: <span id="score-A" class="text-blue-600 font-bold text-2xl">0</span></h2>
+                    <button id="reset-game-A" class="px-6 py-3 bg-yellow-400 text-gray-900 rounded-full hover:bg-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-300 focus:ring-opacity-75 shadow-md hover:shadow-lg transition duration-200 ease-in-out">重新開始</button>
+                </div>
+                <div id="game-board-A" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+            </div>
+            <div id="pronunciation-game-A" class="sub-tab-content hidden">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700">發音遊戲</h2>
+                <p class="mb-6 text-gray-700">遊戲說明:點擊「聆聽單詞」按鈕聽取一個英文單詞的發音,然後從四個選項中選擇正確的單詞。每次答對得10分!</p>
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-6 p-4 bg-blue-50 rounded-lg shadow-inner">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-2 sm:mb-0">得分: <span id="pronunciation-score-A" class="text-blue-600 font-bold text-2xl">0</span></h2>
+                    <button id="reset-pronunciation-game-A" class="px-6 py-3 bg-yellow-400 text-gray-900 rounded-full hover:bg-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-300 focus:ring-opacity-75 shadow-md hover:shadow-lg transition duration-200 ease-in-out">重新開始</button>
+                </div>
+                <div class="text-center mb-6">
+                    <button id="play-pronunciation-A" class="px-8 py-4 bg-green-500 text-white text-xl font-bold rounded-full hover:bg-green-600 focus:outline-none focus:ring-4 focus:ring-green-300 focus:ring-opacity-75 shadow-lg hover:shadow-xl transition duration-300 ease-in-out transform hover:-translate-y-1">聆聽單詞</button>
+                </div>
+                <div id="pronunciation-options-A" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </div>
+        </div>
+
+        <!-- Part B Content -->
+        <div id="part-content-B" class="part-content hidden">
+            <div class="flex justify-center mb-6">
+                <button id="tab-B-1" class="px-5 py-2 sub-tab-button rounded-l-lg font-medium active">Word List</button>
+                <button id="tab-B-2" class="px-5 py-2 sub-tab-button font-medium">Memory Game</button>
+                <button id="tab-B-3" class="px-5 py-2 sub-tab-button rounded-r-lg font-medium">Pronunciation Game</button>
+            </div>
+            <div id="word-list-B" class="sub-tab-content">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700">Part B - Background & Proposal</h2>
+                <div class="table-container shadow-md">
+                    <table class="w-full border-collapse bg-white">
+                        <thead>
+                            <tr class="bg-gray-200 text-gray-700 uppercase text-sm leading-normal">
+                                <th class="py-3 px-6 text-left border-b border-gray-300 rounded-tl-lg">No.</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300">English Word</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300">Chinese Meaning</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300">Syllables</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300 rounded-tr-lg">Pronunciation</th>
+                            </tr>
+                        </thead>
+                        <tbody id="word-table-B" class="text-gray-600 text-sm font-light"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="memory-game-B" class="sub-tab-content hidden">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700">記憶遊戲</h2>
+                <p class="mb-6 text-gray-700">遊戲說明:點擊卡片以翻開它們,試著配對英文單詞與其對應的中文意思。每次成功配對得10分,配對所有卡片即可獲勝!</p>
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-6 p-4 bg-blue-50 rounded-lg shadow-inner">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-2 sm:mb-0">得分: <span id="score-B" class="text-blue-600 font-bold text-2xl">0</span></h2>
+                    <button id="reset-game-B" class="px-6 py-3 bg-yellow-400 text-gray-900 rounded-full hover:bg-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-300 focus:ring-opacity-75 shadow-md hover:shadow-lg transition duration-200 ease-in-out">重新開始</button>
+                </div>
+                <div id="game-board-B" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+            </div>
+            <div id="pronunciation-game-B" class="sub-tab-content hidden">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700">發音遊戲</h2>
+                <p class="mb-6 text-gray-700">遊戲說明:點擊「聆聽單詞」按鈕聽取一個英文單詞的發音,然後從四個選項中選擇正確的單詞。每次答對得10分!</p>
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-6 p-4 bg-blue-50 rounded-lg shadow-inner">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-2 sm:mb-0">得分: <span id="pronunciation-score-B" class="text-blue-600 font-bold text-2xl">0</span></h2>
+                    <button id="reset-pronunciation-game-B" class="px-6 py-3 bg-yellow-400 text-gray-900 rounded-full hover:bg-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-300 focus:ring-opacity-75 shadow-md hover:shadow-lg transition duration-200 ease-in-out">重新開始</button>
+                </div>
+                <div class="text-center mb-6">
+                    <button id="play-pronunciation-B" class="px-8 py-4 bg-green-500 text-white text-xl font-bold rounded-full hover:bg-green-600 focus:outline-none focus:ring-4 focus:ring-green-300 focus:ring-opacity-75 shadow-lg hover:shadow-xl transition duration-300 ease-in-out transform hover:-translate-y-1">聆聽單詞</button>
+                </div>
+                <div id="pronunciation-options-B" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </div>
+        </div>
+
+        <!-- Part C Content -->
+        <div id="part-content-C" class="part-content hidden">
+            <div class="flex justify-center mb-6">
+                <button id="tab-C-1" class="px-5 py-2 sub-tab-button rounded-l-lg font-medium active">Word List</button>
+                <button id="tab-C-2" class="px-5 py-2 sub-tab-button font-medium">Memory Game</button>
+                <button id="tab-C-3" class="px-5 py-2 sub-tab-button rounded-r-lg font-medium">Pronunciation Game</button>
+            </div>
+            <div id="word-list-C" class="sub-tab-content">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700">Part C - Aim</h2>
+                <div class="table-container shadow-md">
+                    <table class="w-full border-collapse bg-white">
+                        <thead>
+                            <tr class="bg-gray-200 text-gray-700 uppercase text-sm leading-normal">
+                                <th class="py-3 px-6 text-left border-b border-gray-300 rounded-tl-lg">No.</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300">English Word</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300">Chinese Meaning</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300">Syllables</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300 rounded-tr-lg">Pronunciation</th>
+                            </tr>
+                        </thead>
+                        <tbody id="word-table-C" class="text-gray-600 text-sm font-light"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="memory-game-C" class="sub-tab-content hidden">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700">記憶遊戲</h2>
+                <p class="mb-6 text-gray-700">遊戲說明:點擊卡片以翻開它們,試著配對英文單詞與其對應的中文意思。每次成功配對得10分,配對所有卡片即可獲勝!</p>
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-6 p-4 bg-blue-50 rounded-lg shadow-inner">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-2 sm:mb-0">得分: <span id="score-C" class="text-blue-600 font-bold text-2xl">0</span></h2>
+                    <button id="reset-game-C" class="px-6 py-3 bg-yellow-400 text-gray-900 rounded-full hover:bg-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-300 focus:ring-opacity-75 shadow-md hover:shadow-lg transition duration-200 ease-in-out">重新開始</button>
+                </div>
+                <div id="game-board-C" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+            </div>
+            <div id="pronunciation-game-C" class="sub-tab-content hidden">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700">發音遊戲</h2>
+                <p class="mb-6 text-gray-700">遊戲說明:點擊「聆聽單詞」按鈕聽取一個英文單詞的發音,然後從四個選項中選擇正確的單詞。每次答對得10分!</p>
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-6 p-4 bg-blue-50 rounded-lg shadow-inner">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-2 sm:mb-0">得分: <span id="pronunciation-score-C" class="text-blue-600 font-bold text-2xl">0</span></h2>
+                    <button id="reset-pronunciation-game-C" class="px-6 py-3 bg-yellow-400 text-gray-900 rounded-full hover:bg-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-300 focus:ring-opacity-75 shadow-md hover:shadow-lg transition duration-200 ease-in-out">重新開始</button>
+                </div>
+                <div class="text-center mb-6">
+                    <button id="play-pronunciation-C" class="px-8 py-4 bg-green-500 text-white text-xl font-bold rounded-full hover:bg-green-600 focus:outline-none focus:ring-4 focus:ring-green-300 focus:ring-opacity-75 shadow-lg hover:shadow-xl transition duration-300 ease-in-out transform hover:-translate-y-1">聆聽單詞</button>
+                </div>
+                <div id="pronunciation-options-C" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </div>
+        </div>
+
+        <!-- Part D Content -->
+        <div id="part-content-D" class="part-content hidden">
+            <div class="flex justify-center mb-6">
+                <button id="tab-D-1" class="px-5 py-2 sub-tab-button rounded-l-lg font-medium active">Word List</button>
+                <button id="tab-D-2" class="px-5 py-2 sub-tab-button font-medium">Memory Game</button>
+                <button id="tab-D-3" class="px-5 py-2 sub-tab-button rounded-r-lg font-medium">Pronunciation Game</button>
+            </div>
+            <div id="word-list-D" class="sub-tab-content">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700">Part D - Cons</h2>
+                <div class="table-container shadow-md">
+                    <table class="w-full border-collapse bg-white">
+                        <thead>
+                            <tr class="bg-gray-200 text-gray-700 uppercase text-sm leading-normal">
+                                <th class="py-3 px-6 text-left border-b border-gray-300 rounded-tl-lg">No.</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300">English Word</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300">Chinese Meaning</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300">Syllables</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300 rounded-tr-lg">Pronunciation</th>
+                            </tr>
+                        </thead>
+                        <tbody id="word-table-D" class="text-gray-600 text-sm font-light"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="memory-game-D" class="sub-tab-content hidden">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700">記憶遊戲</h2>
+                <p class="mb-6 text-gray-700">遊戲說明:點擊卡片以翻開它們,試著配對英文單詞與其對應的中文意思。每次成功配對得10分,配對所有卡片即可獲勝!</p>
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-6 p-4 bg-blue-50 rounded-lg shadow-inner">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-2 sm:mb-0">得分: <span id="score-D" class="text-blue-600 font-bold text-2xl">0</span></h2>
+                    <button id="reset-game-D" class="px-6 py-3 bg-yellow-400 text-gray-900 rounded-full hover:bg-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-300 focus:ring-opacity-75 shadow-md hover:shadow-lg transition duration-200 ease-in-out">重新開始</button>
+                </div>
+                <div id="game-board-D" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+            </div>
+            <div id="pronunciation-game-D" class="sub-tab-content hidden">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700">發音遊戲</h2>
+                <p class="mb-6 text-gray-700">遊戲說明:點擊「聆聽單詞」按鈕聽取一個英文單詞的發音,然後從四個選項中選擇正確的單詞。每次答對得10分!</p>
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-6 p-4 bg-blue-50 rounded-lg shadow-inner">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-2 sm:mb-0">得分: <span id="pronunciation-score-D" class="text-blue-600 font-bold text-2xl">0</span></h2>
+                    <button id="reset-pronunciation-game-D" class="px-6 py-3 bg-yellow-400 text-gray-900 rounded-full hover:bg-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-300 focus:ring-opacity-75 shadow-md hover:shadow-lg transition duration-200 ease-in-out">重新開始</button>
+                </div>
+                <div class="text-center mb-6">
+                    <button id="play-pronunciation-D" class="px-8 py-4 bg-green-500 text-white text-xl font-bold rounded-full hover:bg-green-600 focus:outline-none focus:ring-4 focus:ring-green-300 focus:ring-opacity-75 shadow-lg hover:shadow-xl transition duration-300 ease-in-out transform hover:-translate-y-1">聆聽單詞</button>
+                </div>
+                <div id="pronunciation-options-D" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </div>
+        </div>
+
+        <!-- Part E Content -->
+        <div id="part-content-E" class="part-content hidden">
+            <div class="flex justify-center mb-6">
+                <button id="tab-E-1" class="px-5 py-2 sub-tab-button rounded-l-lg font-medium active">Word List</button>
+                <button id="tab-E-2" class="px-5 py-2 sub-tab-button font-medium">Memory Game</button>
+                <button id="tab-E-3" class="px-5 py-2 sub-tab-button rounded-r-lg font-medium">Pronunciation Game</button>
+            </div>
+            <div id="word-list-E" class="sub-tab-content">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700">Part E - Suggestion</h2>
+                <div class="table-container shadow-md">
+                    <table class="w-full border-collapse bg-white">
+                        <thead>
+                            <tr class="bg-gray-200 text-gray-700 uppercase text-sm leading-normal">
+                                <th class="py-3 px-6 text-left border-b border-gray-300 rounded-tl-lg">No.</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300">English Word</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300">Chinese Meaning</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300">Syllables</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300 rounded-tr-lg">Pronunciation</th>
+                            </tr>
+                        </thead>
+                        <tbody id="word-table-E" class="text-gray-600 text-sm font-light"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="memory-game-E" class="sub-tab-content hidden">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700">記憶遊戲</h2>
+                <p class="mb-6 text-gray-700">遊戲說明:點擊卡片以翻開它們,試著配對英文單詞與其對應的中文意思。每次成功配對得10分,配對所有卡片即可獲勝!</p>
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-6 p-4 bg-blue-50 rounded-lg shadow-inner">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-2 sm:mb-0">得分: <span id="score-E" class="text-blue-600 font-bold text-2xl">0</span></h2>
+                    <button id="reset-game-E" class="px-6 py-3 bg-yellow-400 text-gray-900 rounded-full hover:bg-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-300 focus:ring-opacity-75 shadow-md hover:shadow-lg transition duration-200 ease-in-out">重新開始</button>
+                </div>
+                <div id="game-board-E" class="grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
+            </div>
+            <div id="pronunciation-game-E" class="sub-tab-content hidden">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700">發音遊戲</h2>
+                <p class="mb-6 text-gray-700">遊戲說明:點擊「聆聽單詞」按鈕聽取一個英文單詞的發音,然後從三個選項中選擇正確的單詞。每次答對得10分!</p>
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-6 p-4 bg-blue-50 rounded-lg shadow-inner">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-2 sm:mb-0">得分: <span id="pronunciation-score-E" class="text-blue-600 font-bold text-2xl">0</span></h2>
+                    <button id="reset-pronunciation-game-E" class="px-6 py-3 bg-yellow-400 text-gray-900 rounded-full hover:bg-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-300 focus:ring-opacity-75 shadow-md hover:shadow-lg transition duration-200 ease-in-out">重新開始</button>
+                </div>
+                <div class="text-center mb-6">
+                    <button id="play-pronunciation-E" class="px-8 py-4 bg-green-500 text-white text-xl font-bold rounded-full hover:bg-green-600 focus:outline-none focus:ring-4 focus:ring-green-300 focus:ring-opacity-75 shadow-lg hover:shadow-xl transition duration-300 ease-in-out transform hover:-translate-y-1">聆聽單詞</button>
+                </div>
+                <div id="pronunciation-options-E" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+            </div>
+        </div>
+
+        <!-- Part F Content -->
+        <div id="part-content-F" class="part-content hidden">
+            <div class="flex justify-center mb-6">
+                <button id="tab-F-1" class="px-5 py-2 sub-tab-button rounded-l-lg font-medium active">Word List</button>
+                <button id="tab-F-2" class="px-5 py-2 sub-tab-button font-medium">Memory Game</button>
+                <button id="tab-F-3" class="px-5 py-2 sub-tab-button rounded-r-lg font-medium">Pronunciation Game</button>
+            </div>
+            <div id="word-list-F" class="sub-tab-content">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700">Part F - Months</h2>
+                <div class="table-container shadow-md">
+                    <table class="w-full border-collapse bg-white">
+                        <thead>
+                            <tr class="bg-gray-200 text-gray-700 uppercase text-sm leading-normal">
+                                <th class="py-3 px-6 text-left border-b border-gray-300 rounded-tl-lg">No.</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300">English Word</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300">Chinese Meaning</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300">Syllables</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300 rounded-tr-lg">Pronunciation</th>
+                            </tr>
+                        </thead>
+                        <tbody id="word-table-F" class="text-gray-600 text-sm font-light"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="memory-game-F" class="sub-tab-content hidden">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700">記憶遊戲</h2>
+                <p class="mb-6 text-gray-700">遊戲說明：點擊卡片以翻開它們，試著配對英文單詞與其對應的中文意思。每次成功配對得 10 分，配對所有卡片即可獲勝！</p>
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-6 p-4 bg-blue-50 rounded-lg shadow-inner">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-2 sm:mb-0">得分: <span id="score-F" class="text-blue-600 font-bold text-2xl">0</span></h2>
+                    <button id="reset-game-F" class="px-6 py-3 bg-yellow-400 text-gray-900 rounded-full hover:bg-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-300 focus:ring-opacity-75 shadow-md hover:shadow-lg transition duration-200 ease-in-out">重新開始</button>
+                </div>
+                <div id="game-board-F" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+            </div>
+            <div id="pronunciation-game-F" class="sub-tab-content hidden">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700">發音遊戲</h2>
+                <p class="mb-6 text-gray-700">遊戲說明：點擊「聆聽單詞」按鈕聽取一個英文單詞的發音，然後從四個選項中選擇正確的單詞。每次答對得 10 分！</p>
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-6 p-4 bg-blue-50 rounded-lg shadow-inner">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-2 sm:mb-0">得分: <span id="pronunciation-score-F" class="text-blue-600 font-bold text-2xl">0</span></h2>
+                    <button id="reset-pronunciation-game-F" class="px-6 py-3 bg-yellow-400 text-gray-900 rounded-full hover:bg-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-300 focus:ring-opacity-75 shadow-md hover:shadow-lg transition duration-200 ease-in-out">重新開始</button>
+                </div>
+                <div class="text-center mb-6">
+                    <button id="play-pronunciation-F" class="px-8 py-4 bg-green-500 text-white text-xl font-bold rounded-full hover:bg-green-600 focus:outline-none focus:ring-4 focus:ring-green-300 focus:ring-opacity-75 shadow-lg hover:shadow-xl transition duration-300 ease-in-out transform hover:-translate-y-1">聆聽單詞</button>
+                </div>
+                <div id="pronunciation-options-F" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </div>
+        </div>
+
+        <!-- Part G Content -->
+        <div id="part-content-G" class="part-content hidden">
+            <div class="flex justify-center mb-6">
+                <button id="tab-G-1" class="px-5 py-2 sub-tab-button rounded-l-lg font-medium active">Word List</button>
+                <button id="tab-G-2" class="px-5 py-2 sub-tab-button font-medium">Memory Game</button>
+                <button id="tab-G-3" class="px-5 py-2 sub-tab-button rounded-r-lg font-medium">Pronunciation Game</button>
+            </div>
+            <div id="word-list-G" class="sub-tab-content">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700">Part G - Days and Locations</h2>
+                <div class="table-container shadow-md">
+                    <table class="w-full border-collapse bg-white">
+                        <thead>
+                            <tr class="bg-gray-200 text-gray-700 uppercase text-sm leading-normal">
+                                <th class="py-3 px-6 text-left border-b border-gray-300 rounded-tl-lg">No.</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300">English Word</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300">Chinese Meaning</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300">Syllables</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300 rounded-tr-lg">Pronunciation</th>
+                            </tr>
+                        </thead>
+                        <tbody id="word-table-G" class="text-gray-600 text-sm font-light"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="memory-game-G" class="sub-tab-content hidden">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700">記憶遊戲</h2>
+                <p class="mb-6 text-gray-700">遊戲說明：點擊卡片以翻開它們，試著配對英文單詞與其對應的中文意思。每次成功配對得 10 分，配對所有卡片即可獲勝！</p>
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-6 p-4 bg-blue-50 rounded-lg shadow-inner">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-2 sm:mb-0">得分: <span id="score-G" class="text-blue-600 font-bold text-2xl">0</span></h2>
+                    <button id="reset-game-G" class="px-6 py-3 bg-yellow-400 text-gray-900 rounded-full hover:bg-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-300 focus:ring-opacity-75 shadow-md hover:shadow-lg transition duration-200 ease-in-out">重新開始</button>
+                </div>
+                <div id="game-board-G" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+            </div>
+            <div id="pronunciation-game-G" class="sub-tab-content hidden">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700">發音遊戲</h2>
+                <p class="mb-6 text-gray-700">遊戲說明：點擊「聆聽單詞」按鈕聽取一個英文單詞的發音，然後從四個選項中選擇正確的單詞。每次答對得 10 分！</p>
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-6 p-4 bg-blue-50 rounded-lg shadow-inner">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-2 sm:mb-0">得分: <span id="pronunciation-score-G" class="text-blue-600 font-bold text-2xl">0</span></h2>
+                    <button id="reset-pronunciation-game-G" class="px-6 py-3 bg-yellow-400 text-gray-900 rounded-full hover:bg-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-300 focus:ring-opacity-75 shadow-md hover:shadow-lg transition duration-200 ease-in-out">重新開始</button>
+                </div>
+                <div class="text-center mb-6">
+                    <button id="play-pronunciation-G" class="px-8 py-4 bg-green-500 text-white text-xl font-bold rounded-full hover:bg-green-600 focus:outline-none focus:ring-4 focus:ring-green-300 focus:ring-opacity-75 shadow-lg hover:shadow-xl transition duration-300 ease-in-out transform hover:-translate-y-1">聆聽單詞</button>
+                </div>
+                <div id="pronunciation-options-G" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </div>
+        </div>
+
+        <!-- Part H Content -->
+        <div id="part-content-H" class="part-content hidden">
+            <div class="flex justify-center mb-6">
+                <button id="tab-H-1" class="px-5 py-2 sub-tab-button rounded-l-lg font-medium active">Word List</button>
+                <button id="tab-H-2" class="px-5 py-2 sub-tab-button font-medium">Memory Game</button>
+                <button id="tab-H-3" class="px-5 py-2 sub-tab-button rounded-r-lg font-medium">Pronunciation Game</button>
+            </div>
+            <div id="word-list-H" class="sub-tab-content">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700">Part H - Numbers</h2>
+                <div class="table-container shadow-md">
+                    <table class="w-full border-collapse bg-white">
+                        <thead>
+                            <tr class="bg-gray-200 text-gray-700 uppercase text-sm leading-normal">
+                                <th class="py-3 px-6 text-left border-b border-gray-300 rounded-tl-lg">No.</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300">English Word</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300">Chinese Meaning</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300">Syllables</th>
+                                <th class="py-3 px-6 text-left border-b border-gray-300 rounded-tr-lg">Pronunciation</th>
+                            </tr>
+                        </thead>
+                        <tbody id="word-table-H" class="text-gray-600 text-sm font-light"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="memory-game-H" class="sub-tab-content hidden">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700">記憶遊戲</h2>
+                <p class="mb-6 text-gray-700">遊戲說明：點擊卡片以翻開它們，試著配對英文單詞與其對應的中文意思。每次成功配對得 10 分，配對所有卡片即可獲勝！</p>
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-6 p-4 bg-blue-50 rounded-lg shadow-inner">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-2 sm:mb-0">得分: <span id="score-H" class="text-blue-600 font-bold text-2xl">0</span></h2>
+                    <button id="reset-game-H" class="px-6 py-3 bg-yellow-400 text-gray-900 rounded-full hover:bg-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-300 focus:ring-opacity-75 shadow-md hover:shadow-lg transition duration-200 ease-in-out">重新開始</button>
+                </div>
+                <div id="game-board-H" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+            </div>
+            <div id="pronunciation-game-H" class="sub-tab-content hidden">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700">發音遊戲</h2>
+                <p class="mb-6 text-gray-700">遊戲說明：點擊「聆聽單詞」按鈕聽取一個英文單詞的發音，然後從四個選項中選擇正確的單詞。每次答對得 10 分！</p>
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-6 p-4 bg-blue-50 rounded-lg shadow-inner">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-2 sm:mb-0">得分: <span id="pronunciation-score-H" class="text-blue-600 font-bold text-2xl">0</span></h2>
+                    <button id="reset-pronunciation-game-H" class="px-6 py-3 bg-yellow-400 text-gray-900 rounded-full hover:bg-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-300 focus:ring-opacity-75 shadow-md hover:shadow-lg transition duration-200 ease-in-out">重新開始</button>
+                </div>
+                <div class="text-center mb-6">
+                    <button id="play-pronunciation-H" class="px-8 py-4 bg-green-500 text-white text-xl font-bold rounded-full hover:bg-green-600 focus:outline-none focus:ring-4 focus:ring-green-300 focus:ring-opacity-75 shadow-lg hover:shadow-xl transition duration-300 ease-in-out transform hover:-translate-y-1">聆聽單詞</button>
+                </div>
+                <div id="pronunciation-options-H" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Message Box -->
+    <div id="message-box" class="fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center hidden z-50">
+        <div class="bg-white p-8 rounded-lg shadow-xl text-center max-w-sm w-full">
+            <h3 id="message-title" class="text-2xl font-bold mb-4 text-gray-800"></h3>
+            <p id="message-content" class="text-gray-700 mb-6"></p>
+            <button id="message-close-btn" class="px-6 py-3 bg-blue-500 text-white rounded-full hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-300 shadow-md">OK</button>
+        </div>
+    </div>
+
+    <script>
+        // Custom alert function to replace window.alert
+        function showAlert(title, message) {
+            document.getElementById('message-title').textContent = title;
+            document.getElementById('message-content').textContent = message;
+            document.getElementById('message-box').classList.remove('hidden');
+        }
+
+        document.getElementById('message-close-btn').addEventListener('click', () => {
+            document.getElementById('message-box').classList.add('hidden');
+        });
+
+        // Corrected word data
+        const wordData = {
+            A: [
+                { english: "staff", chinese: "員工", syllables: "staff" },
+                { english: "members", chinese: "成員 / 會員", syllables: "mem-bers" },
+                { english: "customers", chinese: "顧客", syllables: "cus-to-mers" },
+                { english: "shoppers", chinese: "購物者", syllables: "shop-pers" },
+                { english: "shop owners", chinese: "店主", syllables: "shop own-ers" },
+                { english: "users", chinese: "使用者", syllables: "us-ers" },
+                { english: "diners", chinese: "食客", syllables: "din-ers" },
+                { english: "residents", chinese: "居民", syllables: "res-i-dents" },
+                { english: "teachers", chinese: "教師", syllables: "teach-ers" },
+                { english: "students", chinese: "學生", syllables: "stu-dents" }
+            ],
+            B: [
+                { english: "requests", chinese: "請求", syllables: "re-quests" },
+                { english: "complaints", chinese: "投訴", syllables: "com-plaints" },
+                { english: "concerns", chinese: "關注", syllables: "con-cerns" },
+                { english: "promotion plan", chinese: "促銷計劃", syllables: "pro-mo-tion plan" },
+                { english: "training programme", chinese: "培訓計劃", syllables: "train-ing pro-gramme" },
+                { english: "workshop", chinese: "工作坊", syllables: "work-shop" },
+                { english: "facilities", chinese: "設施", syllables: "fa-cil-i-ties" },
+                { english: "redesign", chinese: "重新設計", syllables: "re-de-sign" },
+                { english: "special offers", chinese: "特別優惠", syllables: "spe-cial of-fers" },
+                { english: "15% discount", chinese: "15%折扣", syllables: "fif-teen per-cent dis-count" }
+            ],
+            C: [
+                { english: "greater attraction", chinese: "更大吸引力", syllables: "great-er at-trac-tion" },
+                { english: "greater convenience", chinese: "更大便利性", syllables: "great-er con-ven-ience" },
+                { english: "better user experience", chinese: "更好使用者體驗", syllables: "bet-ter us-er ex-pe-ri-ence" },
+                { english: "better environment", chinese: "更好環境", syllables: "bet-ter en-vi-ron-ment" },
+                { english: "higher satisfaction", chinese: "更高滿意", syllables: "high-er sat-is-fac-tion" },
+                { english: "higher motivation", chinese: "更高動機", syllables: "high-er mo-ti-va-tion" },
+                { english: "higher reputation", chinese: "更高聲譽", syllables: "high-er rep-u-ta-tion" }
+            ],
+            D: [
+                { english: "high cost", chinese: "高成本", syllables: "high cost" },
+                { english: "additional cost", chinese: "額外成本", syllables: "ad-di-tion-al cost" },
+                { english: "extra cost", chinese: "額外費用", syllables: "ex-tra cost" },
+                { english: "extra resources", chinese: "額外資源", syllables: "ex-tra re-sour-ces" },
+                { english: "extra workload", chinese: "額外工作量", syllables: "ex-tra work-load" },
+                { english: "insufficient budget", chinese: "預算不足", syllables: "in-suf-fi-cient bud-get" },
+                { english: "not enough budget", chinese: "預算不足", syllables: "not e-nough bud-get" },
+                { english: "approval", chinese: "批准", syllables: "ap-prov-al" },
+                { english: "support", chinese: "支持", syllables: "sup-port" },
+                { english: "funding", chinese: "資金", syllables: "fund-ing" },
+                { english: "sponsorships", chinese: "贊助", syllables: "spon-sor-ships" },
+                { english: "management", chinese: "管理層", syllables: "man-age-ment" },
+                { english: "managers", chinese: "經理", syllables: "man-a-gers" },
+                { english: "directors", chinese: "董事", syllables: "di-rec-tors" },
+                { english: "department", chinese: "部門", syllables: "de-part-ment" },
+                { english: "government", chinese: "政府", syllables: "gov-ern-ment" }
+            ],
+            E: [
+                { english: "detailed work plan", chinese: "詳細工作計劃", syllables: "de-tailed work plan" },
+                { english: "budget plan", chinese: "預算計劃", syllables: "bud-get plan" },
+                { english: "proposal", chinese: "提案", syllables: "pro-pos-al" }
+            ],
+            F: [
+                { english: "March", chinese: "三月", syllables: "March" },
+                { english: "April", chinese: "四月", syllables: "A-pril" },
+                { english: "May", chinese: "五月", syllables: "May" },
+                { english: "June", chinese: "六月", syllables: "June" },
+                { english: "July", chinese: "七月", syllables: "Ju-ly" }
+            ],
+            G: [
+                { english: "Monday", chinese: "星期一", syllables: "Mon-day" },
+                { english: "Tuesday", chinese: "星期二", syllables: "Tues-day" },
+                { english: "Wednesday", chinese: "星期三", syllables: "Wed-nes-day" },
+                { english: "Thursday", chinese: "星期四", syllables: "Thurs-day" },
+                { english: "Friday", chinese: "星期五", syllables: "Fri-day" },
+                { english: "Meeting Room", chinese: "會議室", syllables: "Meet-ing Room" },
+                { english: "Conference Room", chinese: "會議廳", syllables: "Con-fer-ence Room" },
+                { english: "Hall", chinese: "大廳", syllables: "Hall" },
+                { english: "company", chinese: "公司", syllables: "com-pa-ny" },
+                { english: "office", chinese: "辦公室", syllables: "of-fice" }
+            ],
+            H: [
+                { english: "One", chinese: "一", syllables: "One" },
+                { english: "Two", chinese: "二", syllables: "Two" },
+                { english: "Three", chinese: "三", syllables: "Three" },
+                { english: "Four", chinese: "四", syllables: "Four" },
+                { english: "Five", chinese: "五", syllables: "Five" },
+                { english: "Six", chinese: "六", syllables: "Six" },
+                { english: "Seven", chinese: "七", syllables: "Sev-en" },
+                { english: "Eight", chinese: "八", syllables: "Eight" },
+                { english: "Nine", chinese: "九", syllables: "Nine" },
+                { english: "Ten", chinese: "十", syllables: "Ten" },
+                { english: "Eleven", chinese: "十一", syllables: "E-lev-en" },
+                { english: "Twelve", chinese: "十二", syllables: "Twelve" }
+            ]
+        };
+
+        // Speech synthesis setup
+        function speak(text) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = "en-GB";
+            utterance.rate = 0.8;
+            const voices = speechSynthesis.getVoices();
+            const femaleVoice = voices.find(voice => voice.lang === "en-GB" && voice.name.includes("Female")) || voices.find(voice => voice.lang === "en-GB");
+            if (femaleVoice) utterance.voice = femaleVoice;
+            speechSynthesis.speak(utterance);
+        }
+
+        // Initialize each part's word list (this loop runs once on page load)
+        const parts = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+        parts.forEach(part => {
+            const wordTable = document.getElementById(`word-table-${part}`);
+            // Clear existing rows before re-populating
+            if (wordTable) {
+                wordTable.innerHTML = '';
+            }
+            wordData[part].forEach((word, index) => {
+                const row = document.createElement("tr");
+                row.classList.add("hover:bg-gray-100", "transition-colors", "duration-200");
+                if (index % 2 === 0) {
+                    row.classList.add("bg-gray-50"); /* Add subtle zebra striping */
+                }
+                row.innerHTML = `
+                    <td class="py-3 px-6 text-left whitespace-nowrap border-b border-gray-200">${index + 1}</td>
+                    <td class="py-3 px-6 text-left border-b border-gray-200">${word.english}</td>
+                    <td class="py-3 px-6 text-left border-b border-gray-200">${word.chinese}</td>
+                    <td class="py-3 px-6 text-left border-b border-gray-200">${word.syllables}</td>
+                    <td class="py-3 px-6 text-left border-b border-gray-200">
+                        <button class="play-btn px-4 py-2 bg-indigo-500 text-white rounded-full hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:ring-opacity-75 shadow-md transition duration-200 ease-in-out" data-word="${word.english}">Play</button>
+                    </td>
+                `;
+                wordTable.appendChild(row);
+            });
+        });
+
+        // Helper function to shuffle array
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Helper function to setup Memory Game for a specific part
+        function setupMemoryGameForPart(part) {
+            let score = 0;
+            let flippedCards = [];
+            let matchedPairsCount = 0;
+            const gameBoard = document.getElementById(`game-board-${part}`);
+            const scoreDisplay = document.getElementById(`score-${part}`);
+
+            gameBoard.innerHTML = ""; // Always clear board when setting up
+            score = 0;
+            scoreDisplay.textContent = score;
+            flippedCards = [];
+            matchedPairsCount = 0;
+
+            const cards = [];
+            wordData[part].forEach(word => {
+                cards.push({ type: "english", value: word.english, matchValue: word.english });
+                cards.push({ type: "chinese", value: word.chinese, matchValue: word.english });
+            });
+            shuffle(cards);
+
+            cards.forEach(card => {
+                const cardElement = document.createElement("div");
+                // Card styling: content directly on the card, color changes on flip/match
+                cardElement.classList.add("card", "bg-blue-200", "p-4", "rounded-lg", "shadow-md", "cursor-pointer", "text-center", "h-32", "flex", "items-center", "justify-center", "font-semibold", "text-lg", "transition-colors", "duration-300");
+                cardElement.textContent = card.value; // Content is visible on the card
+                cardElement.dataset.type = card.type;
+                cardElement.dataset.matchValue = card.matchValue; // Still need matchValue for logic
+                cardElement.addEventListener("click", () => flipCard(cardElement));
+                gameBoard.appendChild(cardElement);
+            });
+
+            // Function to handle card flipping and matching
+            function flipCard(card) {
+                if (flippedCards.length < 2 && !card.classList.contains("flipped") && !card.classList.contains("matched")) {
+                    card.classList.add("flipped", "bg-yellow-300"); // Add yellow background on flip
+                    card.classList.remove("bg-blue-200"); // Remove blue background
+                    flippedCards.push(card);
+
+                    if (flippedCards.length === 2) {
+                        const [card1, card2] = flippedCards;
+                        const value1 = card1.dataset.matchValue;
+                        const value2 = card2.dataset.matchValue;
+
+                        setTimeout(() => {
+                            if (value1 === value2) {
+                                score += 10;
+                                matchedPairsCount++;
+                                scoreDisplay.textContent = score;
+                                card1.classList.remove("bg-yellow-300"); // Remove yellow
+                                card2.classList.remove("bg-yellow-300");
+                                card1.classList.add("bg-green-500", "matched"); // Add green for matched
+                                card2.classList.add("bg-green-500", "matched");
+                                flippedCards = [];
+
+                                if (matchedPairsCount === wordData[part].length) {
+                                    showAlert("恭喜！", `您以 ${score} 分贏得了遊戲！`);
+                                }
+                            } else {
+                                // Mismatch: revert colors and remove 'flipped'
+                                card1.classList.remove("bg-yellow-300", "flipped");
+                                card2.classList.remove("bg-yellow-300", "flipped");
+                                card1.classList.add("bg-blue-200");
+                                card2.classList.add("bg-blue-200");
+                                flippedCards = [];
+                            }
+                        }, 1000); // Increased timeout for better visual feedback
+                    }
+                }
+            }
+        }
+
+        // Helper function to setup Pronunciation Game for a specific part
+        function setupPronunciationGameForPart(part) {
+            let pronunciationScore = 0;
+            let currentWord = null;
+            const pronunciationScoreDisplay = document.getElementById(`pronunciation-score-${part}`);
+            const pronunciationOptions = document.getElementById(`pronunciation-options-${part}`);
+            const playPronunciationButton = document.getElementById(`play-pronunciation-${part}`);
+            const optionCount = part === 'E' ? 3 : 4; // Part E has 3 options, others have 4
+
+            pronunciationScore = 0;
+            pronunciationScoreDisplay.textContent = pronunciationScore;
+            pronunciationOptions.innerHTML = ""; // Clear options
+
+            selectNewWord();
+
+            function selectNewWord() {
+                currentWord = wordData[part][Math.floor(Math.random() * wordData[part].length)];
+                const options = [currentWord];
+
+                while (options.length < optionCount) {
+                    const randomWord = wordData[part][Math.floor(Math.random() * wordData[part].length)];
+                    if (!options.includes(randomWord)) {
+                        options.push(randomWord);
+                    }
+                }
+                shuffle(options);
+
+                pronunciationOptions.innerHTML = "";
+                options.forEach(option => {
+                    const button = document.createElement("button");
+                    button.classList.add("pronunciation-option-button", "bg-blue-200", "p-4", "rounded-lg", "hover:bg-blue-300", "w-full", "text-center", "font-semibold", "text-lg", "shadow-md", "hover:shadow-lg", "transition", "duration-200", "ease-in-out");
+                    button.textContent = option.english;
+                    button.addEventListener("click", (event) => checkAnswer(option, button, event)); // Pass event to prevent multiple clicks
+                    pronunciationOptions.appendChild(button);
+                });
+            }
+
+            function checkAnswer(selectedWord, button, event) {
+                // Prevent multiple clicks on buttons during the check
+                Array.from(pronunciationOptions.children).forEach(btn => btn.disabled = true);
+
+                if (selectedWord.english === currentWord.english) {
+                    pronunciationScore += 10;
+                    pronunciationScoreDisplay.textContent = pronunciationScore;
+                    button.classList.add("correct");
+                    button.classList.remove("bg-blue-200", "hover:bg-blue-300");
+                    setTimeout(() => {
+                        Array.from(pronunciationOptions.children).forEach(btn => btn.disabled = false); // Re-enable buttons
+                        selectNewWord();
+                    }, 1500); // Longer delay for correct answer feedback
+                } else {
+                    button.classList.add("incorrect");
+                    button.classList.remove("bg-blue-200", "hover:bg-blue-300");
+                    // Highlight the correct answer
+                    Array.from(pronunciationOptions.children).forEach(btn => {
+                        if (btn.textContent === currentWord.english) {
+                            btn.classList.add("correct");
+                        }
+                    });
+                    setTimeout(() => {
+                        button.classList.remove("incorrect");
+                        Array.from(pronunciationOptions.children).forEach(btn => {
+                            btn.classList.remove("correct");
+                            btn.classList.add("bg-blue-200", "hover:bg-blue-300");
+                            btn.disabled = false; // Re-enable buttons
+                        });
+                    }, 1500); // Longer delay for incorrect answer feedback
+                }
+            }
+
+            playPronunciationButton.onclick = () => {
+                if (currentWord) {
+                    speak(currentWord.english);
+                }
+            };
+        }
+
+        // Handle pronunciation button clicks in word list
+        document.addEventListener("click", (e) => {
+            if (e.target.classList.contains("play-btn")) {
+                const word = e.target.getAttribute("data-word");
+                speak(word);
+            }
+        });
+
+        // Part tab switching
+        const partTabs = parts.map(part => document.getElementById(`part-tab-${part}`));
+        const partContents = parts.map(part => document.getElementById(`part-content-${part}`));
+
+        function activatePartTab(activeTab, activeContent) {
+            partTabs.forEach(tab => {
+                tab.classList.remove("active"); // Only remove 'active' class
+            });
+            partContents.forEach(content => content.classList.add("hidden"));
+
+            activeTab.classList.add("active"); // Only add 'active' class
+            activeContent.classList.remove("hidden");
+        }
+
+        // Sub-tab switching
+        function activateSubTab(activeSubTab, activeSubContent, part) {
+            const subTabs = [1, 2, 3].map(i => document.getElementById(`tab-${part}-${i}`));
+            const subContents = [
+                document.getElementById(`word-list-${part}`),
+                document.getElementById(`memory-game-${part}`),
+                document.getElementById(`pronunciation-game-${part}`)
+            ];
+
+            subTabs.forEach(tab => {
+                tab.classList.remove("active"); // Only remove 'active' class
+            });
+            subContents.forEach(content => {
+                if (content) content.classList.add("hidden");
+            });
+
+            activeSubTab.classList.add("active"); // Only add 'active' class
+            activeSubContent.classList.remove("hidden");
+
+            // Always re-initialize games when their sub-tab becomes active
+            if (activeSubContent.id.includes("memory-game")) {
+                setupMemoryGameForPart(part); // Call setup directly
+            } else if (activeSubContent.id.includes("pronunciation-game")) {
+                setupPronunciationGameForPart(part); // Call setup directly
+            }
+        }
+
+        // Attach event listeners for part tabs
+        partTabs.forEach((tab, index) => {
+            tab.addEventListener("click", () => {
+                activatePartTab(tab, partContents[index]);
+                // Activate the first sub-tab (Word List) of the selected part
+                const firstSubTab = document.getElementById(`tab-${parts[index]}-1`);
+                const firstSubContent = document.getElementById(`word-list-${parts[index]}`);
+                activateSubTab(firstSubTab, firstSubContent, parts[index]);
+            });
+        });
+
+        // Attach event listeners for sub-tabs
+        parts.forEach(part => {
+            [1, 2, 3].forEach(i => {
+                const tab = document.getElementById(`tab-${part}-${i}`);
+                const content = document.getElementById(`${['word-list', 'memory-game', 'pronunciation-game'][i-1]}-${part}`);
+                tab.addEventListener("click", () => activateSubTab(tab, content, part));
+            });
+        });
+
+        // Attach event listeners for reset buttons once on page load
+        document.addEventListener("DOMContentLoaded", () => {
+            parts.forEach(part => {
+                const resetMemoryButton = document.getElementById(`reset-game-${part}`);
+                if (resetMemoryButton) {
+                    resetMemoryButton.addEventListener("click", () => setupMemoryGameForPart(part));
+                }
+                const resetPronunciationButton = document.getElementById(`reset-pronunciation-game-${part}`);
+                if (resetPronunciationButton) {
+                    resetPronunciationButton.addEventListener("click", () => setupPronunciationGameForPart(part));
+                }
+            });
+        });
+
+        // Initialize first part and sub-tab on page load
+        window.onload = function () {
+            activatePartTab(partTabs[0], partContents[0]);
+            activateSubTab(document.getElementById("tab-A-1"), document.getElementById("word-list-A"), 'A');
+            // Ensure voices are loaded
+            speechSynthesis.onvoiceschanged = () => {};
+        };
+    </script>
+</body>
+</html>
+
+
